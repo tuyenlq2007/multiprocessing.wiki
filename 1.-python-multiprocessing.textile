@@ -1,0 +1,31 @@
+<pre><code><pre><code>
+
+#remote machine ppserver.py –a –d
+import os, re, requests, pp
+url_list = ['http://www.google.com/', 'http://gizmodo.uol.com.br/',
+            'https://github.com/', 'http://br.search.yahoo.com/',
+           ]
+result_dict = {}
+def crawl_task(url):
+ #return ("", "", os.getpid(), os.name)
+ return ("", "", os.getpid(), os.name)
+def aggregate_results(result):
+ print "Computing results in main process PID [%d]" % os.getpid()
+ message = "PID %d in hostname [%s] the following links were found: %s"\
+  % (result[2], result[3], result[1])
+ result_dict[result[0]] = message
+
+ppservers=("192.168.100.42",)
+job_server = pp.Server(ncpus=1, ppservers=ppservers, socket_timeout=60000)
+
+for url in url_list:
+ job_server.submit(crawl_task, (url,), modules=('os', 're', 'requests',),callback=aggregate_results)
+
+job_server.wait()
+ 
+for key, value in result_dict.items():
+ print "** For url %s, %s\n" % (key, value)
+
+print job_server.print_stats()
+
+</code></pre></code></pre>
